@@ -47,7 +47,17 @@
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var safariMac = !ios && /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|OPR/.test(navigator.userAgent);
   var mode = new URLSearchParams(location.search).get('mode') || localStorage.getItem('crmMode') || (ios || safariMac ? 'direct' : 'frame');
-  if (mode === 'direct') {
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (mode === 'direct' && ios && !standalone && !new URLSearchParams(location.search).get('go')) {
+    /* iPhone у звичайному браузері: не перекидаємо, а показуємо, як встановити іконку на головний екран */
+    document.querySelector('.dots').style.display = 'none'; document.getElementById('msg').style.opacity = '1';
+    document.getElementById('msg').innerHTML = '<span style="display:block;max-width:320px;text-align:left;font-size:15px;line-height:1.55;opacity:1;color:#0f4d2a">' +
+      '<strong>Встановити на головний екран:</strong><br>' +
+      '<strong>Safari:</strong> кнопка «Поділитися» внизу (квадрат зі стрілкою) → прокрутіть → «На початковий екран» → «Додати».<br>' +
+      '<strong>Chrome:</strong> кнопка «Поділитися» праворуч в адресному рядку → «Додати на початковий екран».<br><br>' +
+      'Потім відкривайте CRM з іконки TD Everest.</span>' +
+      '<a href="' + CRM + '" style="display:inline-block;margin-top:18px;background:#1f5c34;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px">Відкрити CRM зараз</a>';
+  } else if (mode === 'direct') {
     /* iPhone / Safari не пускають вхід Google всередину вікна — відкриваємо CRM повністю */
     document.getElementById('msg').textContent = 'Відкриваю CRM…';
     setTimeout(function () { location.replace(CRM); }, 600);
